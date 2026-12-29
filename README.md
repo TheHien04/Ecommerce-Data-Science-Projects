@@ -46,3 +46,7 @@ On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1
 - **Sales Forecasting SKU** includes shipment data, forecasts at the source cadence, a daily planning scenario with interpolation flags, a SHAP summary and a fitted model bundle.
 
 Use the documented dependency versions to load the saved model bundles. The project guides identify the tables and outputs to inspect when reproducing each result.
+
+## Research evidence and follow-up
+
+[Retrospective evidence checks](research/EVIDENCE.md) include churn-rate intervals, a paired comparison at equal outreach capacity, complaint-slice error analysis, and checks that the published sales forecasts match the planning and model artifacts. Reproduce these tables with `python research/audit.py`. The [prospective evaluation protocol](research/PROTOCOL.md) specifies how to test the conclusions on newly collected data.
