@@ -1,28 +1,36 @@
 # SKU Sales Forecasting
 
-[English notebook](Sales_Forecasting_by_SKU.ipynb) · [English HTML](Sales_Forecasting_by_SKU_Report.html) · [Notebook tiếng Việt](Sales_Forecasting_by_SKU_VI.ipynb) · [HTML tiếng Việt](Sales_Forecasting_by_SKU_Report_VI.html)
+[English notebook](Sales_Forecasting_by_SKU.ipynb) · [English report](Sales_Forecasting_by_SKU_Report.html) · [Vietnamese notebook](Sales_Forecasting_by_SKU_VI.ipynb) · [Vietnamese report](Sales_Forecasting_by_SKU_Report_VI.html)
 
-## Objective and data
+## Objective and source data
 
-Forecast units shipped by date and SKU, explain individual forecasts with TreeSHAP and assess errors over replenishment lead times. The supplied `data.csv` has **48,363 shipment rows**, **676 SKUs**, six channels and **184 dates spaced two days apart**. Channel quantities are aggregated by SKU and observed date. Missing SKU rows within an observed date are treated as zero shipments, an assumption that matters if collection is incomplete.
+Forecast units shipped by SKU and date, explain selected predictions with TreeSHAP, and assess the risks of underforecasting and overforecasting during replenishment. The [source CSV](data.csv) contains **48,363 shipment records**, **676 SKUs**, six sales channels and **184 dates**, all spaced two calendar days apart. It ends on **January 2, 2022**.
 
-## Validation and findings
+Sum quantities across channels for each SKU and observed date. The pipeline treats a missing SKU row on an observed date as zero shipments and clips negative corrections before aggregation. Shipments can understate demand during a stockout. A calendar date absent from the source has no observed target for this evaluation.
 
-Lag, rolling and history features use only information available at the forecast origin. The notebook evaluates seven forecasting methods over four rolling validation windows with 28-day calendar horizons. The final window was seen in an earlier project version and is reported as a reused retrospective holdout.
+## Forecast design
 
-- Direct gradient boosting is selected on validation with **51.6% WAPE** and reaches **82.3%** in the final window. The same-weekday baseline reaches **70.5%** in that window.
-- Over the final 28-day lead time, the per-SKU cumulative WAPE is **55.3%** for boosting and **31.9%** for the same-weekday baseline. The notebook also reports shortage and excess forecast units separately.
-- TreeSHAP explains the fitted model globally and shows additive unit contributions to an individual raw forecast. Same-weekday historical mean is the largest global contributor in this run.
+- Build lag, rolling, calendar and activity features using information available before each forecast origin.
+- Compare four historical baselines, recursive Random Forest and two direct gradient boosting models. Direct models use the forecast step and calendar date to predict each horizon using history fixed at the origin.
+- Select the model by pooled WAPE across four rolling validation windows. Each window covers 28 calendar days. The last 28-day window is reported separately as a reused retrospective holdout.
+- Use TreeSHAP for global feature importance and a local waterfall explanation. The base value and feature contributions sum to the raw model output before rounding.
 
-## Outputs
+## Results
 
-| File | Contents |
+| Method | Rolling validation WAPE | Final window WAPE | Final 28-day cumulative WAPE per SKU |
+|---|---:|---:|---:|
+| Direct boosting with squared error | **51.6%** | 82.3% | 55.3% |
+| Same-weekday mean | 52.8% | **70.5%** | **31.9%** |
+
+Direct boosting was selected on validation. The same-weekday mean performs better in the final window and produces fewer excess forecast units, while direct boosting produces fewer missed units over the 28-day cumulative horizon. Choosing a replenishment policy also requires the costs of shortages and excess inventory. The forecast ranking should be reassessed in a fresh period with stock availability and daily shipment history.
+
+## Outputs and lookup
+
+| Artifact | Contents |
 |---|---|
-| `Sales_Forecast_SKU_14_periods.csv` | 9,464 forecasts following the source cadence. |
-| `Sales_Forecast_SKU_Daily_Planning.csv` | 18,928 planning rows, with forecast and interpolated rows labeled separately. |
-| `Sales_Forecast_SHAP_Global.csv` | Global SHAP importance in quantity units. |
-| `Sales_Forecast_Pipeline.joblib` | Fitted models and metadata used for the forecast. |
+| [Source-cadence forecast](Sales_Forecast_SKU_14_periods.csv) | 9,464 forecasts over 14 supported dates and 676 SKUs. |
+| [Daily planning estimates](Sales_Forecast_SKU_Daily_Planning.csv) | 18,928 rows. A status distinguishes model forecast dates from dates estimated by interpolation. |
+| [SHAP importance](Sales_Forecast_SHAP_Global.csv) | Mean absolute feature contributions in shipped units. |
+| [Model bundle](Sales_Forecast_Pipeline.joblib) | Fitted models, feature order, selected method and shipment history. |
 
-## Tiếng Việt
-
-Lượng giao là biến mục tiêu quan sát được. Bảng đủ 28 ngày có dùng nội suy cho các ngày xen kẽ. Muốn đo sai số hằng ngày cần nguồn ghi đủ ngày và phân biệt được ngày không bán với ngày thiếu dữ liệu. Kết quả dự báo năm 2022 là minh họa theo dữ liệu đề.
+Run either notebook with the [documented dependencies](requirements.txt). The lookup accepts ISO date strings and SKU codes, returns a quantity for supported pairs and reports the reason for missing forecasts. The January 2022 exports demonstrate the workflow on the supplied data. Daily forecast accuracy requires observed quantities on intervening days.

@@ -1,21 +1,34 @@
-# Project 1 · Customer Churn EDA
+# Project 1: Customer Churn Exploratory Data Analysis
 
-[English notebook](Project_1_Churn_EDA_EN.ipynb) · [English HTML](Project_1_Churn_EDA_EN.html) · [Notebook tiếng Việt](Project_1_Churn_EDA.ipynb) · [HTML tiếng Việt](Project_1_Churn_EDA.html)
+[English notebook](Project_1_Churn_EDA_EN.ipynb) · [English report](Project_1_Churn_EDA_EN.html) · [Vietnamese notebook](Project_1_Churn_EDA.ipynb) · [Vietnamese report](Project_1_Churn_EDA.html)
 
-## Objective and data
+## Business question
 
-Identify usage, support, payment and subscription patterns associated with customer churn, then turn those findings into testable retention actions. The supplied CSV combines the original Train and Test files. The notebooks verify file partitions using checksums and analyze records at the partition–ID level. An ID may reappear in the other partition. [Dataset source](https://www.kaggle.com/datasets/muhammadshahidazeem/customer-churn-dataset)
+Which customer behaviors are associated with churn, and which patterns suggest an intervention worth testing? The analysis examines support interactions, payment delays, usage, spending and subscription details.
 
-- Input: `customer_churn_dataset.csv`.
-- Cleaned outputs: `customer_churn_dataset_cleaned.csv` and `customer_churn_dataset_cleaned_EN.csv`. Project 2 accepts either.
-- Main analysis: audit missing values and duplicates, standardize categories, validate ranges, review extreme observations using IQR, then compare numeric distributions, category churn rates, correlations and combined risk signals.
+## Data and observation key
 
-## Findings
+The assignment CSV combines the original Train and Test partitions from the customer churn dataset. The notebooks verify the partitions using checksums. Customer IDs can repeat across partitions, so the observation key is the **source partition and customer ID**. [Original dataset](https://www.kaggle.com/datasets/muhammadshahidazeem/customer-churn-dataset)
 
-The cleaned data contains **505,206 observations** and **280,492 churn labels**. In the original Test partition, the **19,269 observations** with at least five support calls and at least twenty days of payment delay have **88.22% churn**. Monthly-contract churn differs sharply between the two partitions, so the notebook reports both sample sizes and partition-specific rates.
+| Partition | Clean observations | Churn labels |
+|---|---:|---:|
+| Original Train | 440,832 | 249,999 |
+| Original Test | 64,374 | 30,493 |
+| Combined | **505,206** | **280,492** |
 
-The sensitivity check shows how excluding IDs repeated across partitions changes the sample. Only **567** observations remain in the Test two-signal group under that filter. The main analysis uses the partition–ID key. Use the findings to design a controlled outreach pilot and confirm outcomes on active customers with recorded observation dates.
+## Analysis workflow
 
-## Tiếng Việt
+1. Audit data types, missing values, duplicate records, identifier reuse and target prevalence.
+2. Normalize category labels and check numeric ranges. Review extreme values with the interquartile range and retain observations that fall within valid business ranges.
+3. Compare distributions and churn rates across the source partitions. Show group counts alongside rates and examine correlations with the churn label.
+4. Examine the combined signal of support calls and payment delay. Recalculate the result after excluding numeric IDs that occur in both partitions to see how the population and estimate change.
 
-Bài rà chất lượng dữ liệu, kiểm tra phân phối và phân tích churn theo từng nhóm. Khi trình bày, đọc tỷ lệ cùng mẫu số và phân biệt tín hiệu mô tả với hiệu quả thật của chương trình giữ chân.
+## Findings and proposed action
+
+In the original Test partition, **19,269 observations** had at least five support calls and at least 20 days of payment delay. **88.22%** were labeled churned. Excluding numeric IDs that also appear in the other partition reduces this Test group to **567 observations**, a smaller and different population. The primary analysis therefore uses the partition and ID together.
+
+The notebooks also show that monthly-contract churn differs sharply between Train and Test. Use the support and payment findings to formulate a pilot on active accounts. Track whether customer outreach resolves the issue and lowers subsequent churn relative to a control group.
+
+## Run and reuse
+
+Run either notebook against [the supplied CSV](customer_churn_dataset.csv). The [Vietnamese cleaned export](customer_churn_dataset_cleaned.csv) and [English cleaned export](customer_churn_dataset_cleaned_EN.csv) preserve the source partition and are accepted by [Project 2](../Project%202/README.md).
